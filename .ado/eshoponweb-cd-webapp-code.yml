@@ -9,7 +9,7 @@ resources:
 
 variables:
   resource-group: 'EShop'
-  location: 'centralindia'
+  location: 'centralus'
   templateFile: 'webapp.bicep'
   subscriptionid: '9737865c-1a8a-4a66-bd3d-2d9021598609'
   azureserviceconnection: 'azure-sp-terraform'   # updated service connection
