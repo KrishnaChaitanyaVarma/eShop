@@ -1,22 +1,20 @@
 #NAME THE PIPELINE SAME AS FILE (WITHOUT ".yml")
 
-# Trigger CD when CI executed succesfully
+# Trigger CD when CI executed successfully
 resources:
   pipelines:
-    - pipeline: eshoponweb-ci
-      source: eshoponweb-ci # given pipeline name
+    - pipeline: eshopci          # updated pipeline name
+      source: eshopci            # must match your CI pipeline name
       trigger: true
 
-
 variables:
-  resource-group: 'AZ400-EWebShop-NAME'
-  location: 'centralus'
+  resource-group: 'EShop'
+  location: 'centralindia'
   templateFile: 'webapp.bicep'
-  subscriptionid: 'YOUR-SUBSCRIPTION-ID'
-  azureserviceconnection: 'azure subs'
-  webappname: 'az400-webapp-NAME'
+  subscriptionid: '9737865c-1a8a-4a66-bd3d-2d9021598609'
+  azureserviceconnection: 'azure-sp-terraform'   # updated service connection
+  webappname: 'webapp-eshop'
   # webappname: 'webapp-windows-eshop'
-  
 
 stages:
 - stage: Deploy
@@ -24,10 +22,10 @@ stages:
   jobs:
   - job: Deploy
     pool:
-      vmImage: windows-latest
+      name: Default   # self-hosted agent pool
     steps:
-    #download artifacts
-    - download: eshoponweb-ci
+    # Download artifacts from CI pipeline
+    - download: eshopci
   
     # Deploy App Service Plan + App Service using Bicep
     - task: AzureResourceManagerTemplateDeployment@3
@@ -40,12 +38,12 @@ stages:
         resourceGroupName: '$(resource-group)'
         location: '$(location)'
         templateLocation: 'Linked artifact'
-        csmFile: '$(Pipeline.Workspace)/eshoponweb-ci/Bicep/$(templateFile)'
+        csmFile: '$(Pipeline.Workspace)/eshopci/Bicep/$(templateFile)'
         overrideParameters: '-webAppName $(webappname) -location $(location)'
         deploymentMode: 'Incremental'
         deploymentOutputs: 'asp-json'
     
-    #Publish Website to Azure WebApp
+    # Publish Website to Azure WebApp
     - task: AzureRmWebAppDeployment@4
       displayName: Publish Website to WebApp
       inputs:
@@ -53,7 +51,4 @@ stages:
         azureSubscription: '$(azureserviceconnection)'
         appType: 'webApp'
         WebAppName: '$(webappname)'
-        packageForLinux: '$(Pipeline.Workspace)/eshoponweb-ci/Website/Web.zip'
-      
-
-    
+        packageForLinux: '$(Pipeline.Workspace)/eshopci/Website/Web.zip'
