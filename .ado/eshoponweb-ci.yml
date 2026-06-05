@@ -1,6 +1,6 @@
 #NAME THE PIPELINE SAME AS FILE (WITHOUT ".yml")
-# trigger:
-# - main
+trigger:
+- main
 
 resources:
   repositories:
@@ -13,8 +13,11 @@ stages:
   jobs:
   - job: Build
     pool:
-      vmImage: ubuntu-latest
+      name: Default   # self-hosted agent pool
     steps:
+    - checkout: self
+      clean: true
+
     - task: DotNetCoreCLI@2
       displayName: Restore
       inputs:
