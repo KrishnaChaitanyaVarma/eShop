@@ -1,6 +1,6 @@
 param webAppName string // unique string from CLI instructions
 param sku string = 'S1' // The SKU of App Service Plan
-param location string = 'centralindia' // must comply with allowed regions
+param location string = 'centralus' // must comply with allowed regions
 
 var appServicePlanName = toLower('AppServicePlan-${webAppName}')
 
